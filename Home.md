@@ -118,3 +118,52 @@ class FirstTube extends AbstractTubeProvider
 }
 
 ```
+
+Register the provider
+
+```yml
+app.tube.first:
+    class: AppBundle\Tube\FirstTube
+    arguments:
+        - @everlution_tube.pheanstalk
+        - 'first'
+        - @event_dispatcher
+        - @everlution_tube.serializer.job
+        - @app.predis
+        - @app.mailer
+    calls:
+        - [ setPriority, [ 1024 ] ]
+        - [ setDelay, [ 0 ] ]
+        - [ setTtr, [ 0 ] ]
+        - [ setMaxRetriesOnFailure, [ 3 ] ]
+        - [ setDelayOnRetry, [ 0 ] ]
+```
+
+### How to produce a new job
+
+```php
+$job = $this
+    ->container
+    ->get('everlution_tube.factory.job')
+    ->create()
+;
+$job
+    ->setPriority(1)
+    ->setTtr(60)
+    ->setPayload(array(
+        'age'  => rand(18, 50),
+        'year' => rand(2015, 2030),
+    ))
+;
+
+$tubeProvider = $this
+    ->getContainer()
+    ->get('app.tube.first')
+;
+
+$tubeProvider->produce($job);
+```
+
+### How to run the tube provider
+
+### How to get info on a tube provider
