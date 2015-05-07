@@ -242,3 +242,5 @@ app/console everlution_tube:stop [tube-provider]
 ```bash
 app/console everlution_tube:info
 ```
+
+### Listen to tube and jobs events
