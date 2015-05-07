@@ -1,3 +1,9 @@
+## Info
+
+The bundle provides an interface for adding new adapters.
+
+At the moment you can find the pheanstalk adapter (using Beanstalkd).
+
 ## Installation
 
 In `composer.json`:
