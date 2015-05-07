@@ -49,7 +49,6 @@ namespace AppBundle\Tube;
 
 use Everlution\TubeBundle\Provider\AbstractTubeProvider;
 use Everlution\TubeBundle\Model\Interfaces\JobInterface;
-
 use Everlution\TubeBundle\Adapter\AdapterInterface;
 
 class FirstTube extends AbstractTubeProvider
