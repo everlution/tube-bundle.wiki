@@ -65,7 +65,7 @@ class FirstTube extends AbstractTubeProvider
         $predis,
         $mailer
     ) {
-        parent::__construct($pheanstalk, $queueName, $eventDispatcher, $serializer);
+        parent::__construct($adapter, $tubeName, $eventDispatcher, $serializer);
         $this->predis = $predis;
         $this->mailer = $mailer;
     }
