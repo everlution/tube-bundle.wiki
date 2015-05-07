@@ -27,13 +27,10 @@ public function registerBundles()
 }
 ```
 
-In `app/config/config.yml`:
+The configuration is completely optional, in `app/config/config.yml`:
 
 ```yml
 everlution_tube:
-    beanstalkd:
-        host: 127.0.0.1
-        port: 11300
     job_class: Everlution\TubeBundle\Model\Job # OPTIONAL: this is the default value
 ```
 
