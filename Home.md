@@ -50,6 +50,7 @@ namespace AppBundle\Tube;
 use Everlution\TubeBundle\Provider\AbstractTubeProvider;
 use Everlution\TubeBundle\Model\Interfaces\JobInterface;
 use Everlution\TubeBundle\Adapter\AdapterInterface;
+use Everlution\TubeBundle\Runner\RunnerInterface;
 
 class FirstTube extends AbstractTubeProvider
 {
@@ -60,11 +61,12 @@ class FirstTube extends AbstractTubeProvider
     public function __construct(
         AdapterInterface $adapter, 
         $tubeName, 
+        RunnerInterface $runner,
         $eventDispatcher, 
         $predis,
         $mailer
     ) {
-        parent::__construct($adapter, $tubeName, $eventDispatcher);
+        parent::__construct($adapter, $tubeName, $runner, $eventDispatcher);
         $this->predis = $predis;
         $this->mailer = $mailer;
     }
@@ -97,32 +99,57 @@ class FirstTube extends AbstractTubeProvider
             throw new InvalidJobException($job);
         }
     }
+}
 
-    public function isStopped()
+```
+
+Define the runner
+
+```php
+namespace AppBundle\Tube;
+
+use Everlution\TubeBundle\Runner\RunnerInterface;
+
+class MyRunner implements RunnerInterface
+{
+    const PAUSED = 'PAUSED';
+    const UNPAUSED = 'UNPAUSED';
+    private $predis;
+
+    public function __construct($predis)
+    {
+        $this->predis = $predis;
+    }
+
+    private function getKey($tubeName)
+    {
+        return sprintf('tube:status:%s', $tubeName);
+    }
+
+    public function isPaused($tubeName)
     {
         $status = $this
             ->predis
-            ->get('everlution_tube:' . $this->getTubeName())
+            ->get($this->getKey($tubeName))
         ;
-        return $status == 'STOPPED';
+        return $status == self::PAUSED;
     }
 
-    public function start()
+    public function pause($tubeName)
     {
-        $this
+         $this
             ->predis
-            ->set('everlution_tube:' . $this->getTubeName(), 'STARTED')
+            ->set($this->getKey($tubeName), self::PAUSED)
         ;
     }
 
-    public function stop()
+    public function unpause($tubeName)
     {
-        $this
+         $this
             ->predis
-            ->set('everlution_tube:' . $this->getTubeName(), 'STOPPED')
+            ->set($this->getKey($tubeName), self::UNPAUSED)
         ;
     }
-
 }
 
 ```
@@ -141,11 +168,19 @@ services:
         arguments:
             - @everlution_tube.serializer.job
             - @app.pheanstalk
+    app.predis:
+        class: Predis\Client
+        arguments: [...]
+    app.tube.runner:
+        class: AppBundle\Tube\MyRunner
+        arguments:
+            - @app.predis
     app.tube.first:
         class: AppBundle\Tube\FirstTube
         arguments:
             - @app.tube.adapter.pheanstalk
             - 'first'
+            - @app.tube.runner
             - @event_dispatcher
         calls:
             - [ setPriority, [ 1024 ] ]
