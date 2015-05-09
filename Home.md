@@ -27,6 +27,7 @@ public function registerBundles()
 {
     $bundles = array(
         ...
+        new JMS\SerializerBundle\JMSSerializerBundle(),
         new Everlution\TubeBundle\EverlutionTubeBundle(),
         ...
     );
