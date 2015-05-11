@@ -27,7 +27,6 @@ public function registerBundles()
 {
     $bundles = array(
         ...
-        new JMS\SerializerBundle\JMSSerializerBundle(),
         new Everlution\TubeBundle\EverlutionTubeBundle(),
         ...
     );
@@ -62,7 +61,7 @@ namespace AppBundle\Tube;
 use Everlution\TubeBundle\Provider\AbstractTubeProvider;
 use Everlution\TubeBundle\Model\Interfaces\JobInterface;
 use Everlution\TubeBundle\Adapter\AdapterInterface;
-use Everlution\TubeBundle\Runner\RunnerInterface;
+use Everlution\TubeBundle\Manager\ManagerInterface;
 
 class FirstTube extends AbstractTubeProvider
 {
@@ -73,14 +72,21 @@ class FirstTube extends AbstractTubeProvider
     public function __construct(
         AdapterInterface $adapter, 
         $tubeName, 
-        RunnerInterface $runner,
+        ManagerInterface $manager,
         $eventDispatcher, 
         $predis,
         $mailer
     ) {
-        parent::__construct($adapter, $tubeName, $runner, $eventDispatcher);
+        parent::__construct($adapter, $tubeName, $manager, $eventDispatcher);
         $this->predis = $predis;
         $this->mailer = $mailer;
+    }
+
+    public function produceAll()
+    {
+        throw new \Exception('Nothing to produce');
+        // this method is helpful when you can repopulate the queue from scratch
+        // it's used but the command everlution_tube:produce_all
     }
 
     public function consumeOne(JobInterface $job)
@@ -115,20 +121,18 @@ class FirstTube extends AbstractTubeProvider
 
 ```
 
-Define the runner
+Define the manager
 
 ```php
 namespace AppBundle\Tube;
 
-use Everlution\TubeBundle\Runner\RunnerInterface;
+use Everlution\TubeBundle\Manager\ManagerInterface;
 
-class MyRunner implements RunnerInterface
+class MyManager implements ManagerInterface
 {
-    const PAUSED = 'PAUSED';
-    const UNPAUSED = 'UNPAUSED';
     private $predis;
 
-    public function __construct($predis)
+    public function __construct(\Predis\Client $predis)
     {
         $this->predis = $predis;
     }
@@ -138,28 +142,27 @@ class MyRunner implements RunnerInterface
         return sprintf('tube:status:%s', $tubeName);
     }
 
-    public function isPaused($tubeName)
+    public function isEnabled($tubeName)
     {
-        $status = $this
+        return (bool) $this
             ->predis
             ->get($this->getKey($tubeName))
         ;
-        return $status == self::PAUSED;
     }
 
-    public function pause($tubeName)
+    public function disable($tubeName)
     {
-         $this
+        $this
             ->predis
-            ->set($this->getKey($tubeName), self::PAUSED)
+            ->del($this->getKey($tubeName))
         ;
     }
 
-    public function unpause($tubeName)
+    public function enable($tubeName)
     {
-         $this
+        $this
             ->predis
-            ->set($this->getKey($tubeName), self::UNPAUSED)
+            ->set($this->getKey($tubeName), 1)
         ;
     }
 }
@@ -214,9 +217,11 @@ $job = $this
     ->get('everlution_tube.factory.job')
     ->create()
 ;
+
+// we can override the priority/TTR/delay etc. defined in the tube provider
 $job
-    ->setPriority(1) // this will override the priority defined in the tube provider
-    ->setTtr(60) // same as above
+    ->setPriority(1)
+    ->setTtr(60)
     ->setPayload(array(
         'age'  => rand(18, 50),
         'year' => rand(2015, 2030),
