@@ -38,7 +38,8 @@ The configuration is completely optional, in `app/config/config.yml`:
 
 ```yml
 everlution_tube:
-    job_class: Everlution\TubeBundle\Model\Job # OPTIONAL: this is the default value
+    job_class: Everlution\TubeBundle\Model\Job # OPTIONAL: default value
+    job_serializer: Everlution\TubeBundle\Serializer\DefaultJsonJobSerializer # OPTIONAL: default value
 ```
 
 ## Usage
