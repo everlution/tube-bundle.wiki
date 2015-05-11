@@ -170,6 +170,7 @@ Register the provider
 
 ```yml
 services:
+    # Define the tube adapter
     app.pheanstalk:
         class: Pheanstalk\Pheanstalk
         arguments:
@@ -180,6 +181,7 @@ services:
         arguments:
             - @everlution_tube.serializer.job
             - @app.pheanstalk
+    # Define the tube adapter
     app.predis:
         class: Predis\Client
         arguments: [...]
