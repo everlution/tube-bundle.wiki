@@ -58,12 +58,12 @@ $jobSerializer = $this->container->get('everlution_tube.serializer.job');
 ```php
 namespace AppBundle\Tube;
 
-use Everlution\TubeBundle\Provider\AbstractTubeProvider;
+use Everlution\TubeBundle\Tube\AbstractTube;
 use Everlution\TubeBundle\Model\Interfaces\JobInterface;
 use Everlution\TubeBundle\Adapter\AdapterInterface;
 use Everlution\TubeBundle\Manager\ManagerInterface;
 
-class FirstTube extends AbstractTubeProvider
+class FirstTube extends AbstractTube
 {
     private $predis;
 
@@ -206,7 +206,7 @@ services:
             - [ setMaxRetriesOnFailure, [ 3 ] ]
             - [ setDelayOnRetry, [ 0 ] ]
         tags:
-            - { name: everlution_tube.provider }
+            - { name: everlution_tube.tube }
 ```
 
 ### How to produce a new job
@@ -228,15 +228,15 @@ $job
     ))
 ;
 
-$tubeProvider = $this
+$tube = $this
     ->getContainer()
     ->get('app.tube.first')
 ;
 
-$tubeProvider->produce($job);
+$tube->produce($job);
 ```
 
-### How to run the tube provider
+### How to run the tube
 
 ```bash
 app/console everlution_tube:run [--ttr[="..."]] [--extra[="..."]] [--jobs[="..."]] [tube-provider]
