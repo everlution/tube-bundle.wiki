@@ -42,6 +42,16 @@ everlution_tube:
     job_serializer: Everlution\TubeBundle\Serializer\DefaultJsonJobSerializer # OPTIONAL: default value
 ```
 
+## Services
+
+```php
+/* @var $jobFactory \Everlution\TubeBundle\Factory\JobFactory */
+$jobFactory = $this->container->get('everlution_tube.factory.job');
+
+/* @var $jobSerializer \Everlution\TubeBundle\Serializer\JobSerializerInterface */
+$jobSerializer = $this->container->get('everlution_tube.serializer.job');
+```
+
 ## Usage
 
 ### How to create a new tube provider
